@@ -17,6 +17,10 @@ The image ships only what is needed to boot and run the assistant:
 
 Everything else is installed later, on demand, by the assistant.
 
+The assistant owns the machine: it runs as root, as a system service started at boot.
+Shell commands still need the user's "yes", and every action is written to the audit log
+(`/var/log/manwise/audit.log`).
+
 ## Layout
 
 | Folder                    | Job |
