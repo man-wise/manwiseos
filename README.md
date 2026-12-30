@@ -10,7 +10,8 @@ Built on Debian with `live-build`. The output is a bootable ISO (USB stick or VM
 The image ships only what is needed to boot and run the assistant:
 
 - Minimal Debian base (no desktop), kernel, network, audio (ALSA)
-- `llama.cpp` for local models, and TLS/HTTP support for cloud providers
+- `llama.cpp` for local models, built with Vulkan: uses the GPU if there is one, otherwise the CPU
+- TLS/HTTP support for cloud providers
 - `apt`, so the assistant can install anything else a job needs
 - The manwiseOS assistant
 
