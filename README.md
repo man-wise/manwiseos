@@ -51,8 +51,9 @@ The assistant itself lives in the `manwiseos-assistant` repo.
 
 ## Status
 
-The image builds (340 MB), boots, and has working network (wired and Wi-Fi with DHCP, DNS).
-Next: start the assistant at boot, then add the voice and AI programs.
+The image builds (315 MB), boots, has working network (wired and Wi-Fi with DHCP, DNS),
+and starts the assistant at boot. Next: add the voice and AI programs (whisper, Piper,
+llama.cpp) and their models.
 
 ## Contributing with AI
 

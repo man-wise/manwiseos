@@ -12,3 +12,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `build.sh`: builds the ISO in a Debian container with podman, including the assistant.
 - Minimal package lists, a few common firmware packages, networking with systemd-networkd
   and systemd-resolved, and no docs or translations in the image.
+- The assistant starts at boot as a system service in hands-free mode, with its
+  config in /etc/manwise and private log and memory folders.
