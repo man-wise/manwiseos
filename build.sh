@@ -27,6 +27,7 @@ podman run --rm --privileged \
     -v manwiseos-cargo:/root/.cargo \
     -v manwiseos-target:/target \
     -v manwiseos-lbcache:/work/cache \
+    -v manwiseos-downloads:/downloads \
     docker.io/library/debian:trixie \
     /build/scripts/build-in-container.sh
 
