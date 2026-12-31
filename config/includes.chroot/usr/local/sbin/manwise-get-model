@@ -1,0 +1,40 @@
+#!/bin/sh
+# Downloads the local language model once, checks it, and starts the
+# llama.cpp server. Run at boot by manwise-get-model.service.
+set -e
+
+# The URL names an exact commit, so the file can never change under the checksum.
+URL="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-UD-Q4_K_XL.gguf"
+SHA256="b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
+MODEL="/var/lib/manwise/models/llm.gguf"
+
+if [ -f "$MODEL" ]; then
+    exit 0
+fi
+
+# On a live USB, the download only survives a reboot on a persistence
+# partition that keeps the whole system ("/ union" in its persistence.conf).
+# Without one it would go into RAM; then skip it (cloud providers still work).
+if [ -d /run/live/medium ] && ! grep -qs "^/ union" /run/live/persistence/*/persistence.conf; then
+    echo "No persistence partition with \"/ union\": not downloading the model (about 2.9 GB)."
+    echo "See the manwiseOS README to add one, or use a cloud provider."
+    exit 0
+fi
+
+mkdir -p "$(dirname "$MODEL")"
+echo "Downloading the local model (about 2.9 GB)..."
+# -C - continues an interrupted download.
+if ! curl -sSfL --retry 5 -C - -o "$MODEL.part" "$URL"; then
+    echo "Download failed; will try again. Free space:" >&2
+    df -h "$(dirname "$MODEL")" >&2
+    exit 1
+fi
+
+if ! echo "$SHA256  $MODEL.part" | sha256sum -c --quiet; then
+    echo "The model download is damaged; it will be downloaded again." >&2
+    rm -f "$MODEL.part"
+    exit 1
+fi
+mv "$MODEL.part" "$MODEL"
+echo "Model ready."
+systemctl start manwise-llm.service

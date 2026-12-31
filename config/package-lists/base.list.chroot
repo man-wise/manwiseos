@@ -13,6 +13,7 @@ alsa-utils
 # Network, for cloud LLM providers and for apt. Wired and Wi-Fi get an
 # address with systemd-networkd (part of systemd); names with systemd-resolved.
 ca-certificates
+curl
 iproute2
 systemd-resolved
 wpasupplicant

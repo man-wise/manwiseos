@@ -10,6 +10,8 @@ set -e
 #   most of the image size); the few needed ones are in package-lists.
 # --apt-indices false: no package lists in the image; the assistant runs
 #   "apt update" before it installs anything.
+# "persistence" (boot option): keep changes on a USB partition labelled
+#   "persistence", so the downloaded model and memories survive a reboot.
 lb config \
     --distribution trixie \
     --archive-areas "main non-free-firmware" \
@@ -22,4 +24,4 @@ lb config \
     --apt-indices false \
     --iso-volume manwiseOS \
     --iso-application manwiseOS \
-    --bootappend-live "boot=live components quiet hostname=manwise"
+    --bootappend-live "boot=live components persistence quiet hostname=manwise"

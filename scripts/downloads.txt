@@ -6,3 +6,4 @@ piper-2023.11.14-2.tar.gz a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3
 ggml-base.en.bin a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
 en_US-lessac-medium.onnx 5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
 en_US-lessac-medium.onnx.json efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0 https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+llama.cpp-b13852.tar.gz 604ecec3c927b2953281cdc14726f140f4602ee0222e8a0faff59c7c3103e49d https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13852.tar.gz

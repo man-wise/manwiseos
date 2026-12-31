@@ -1,0 +1,17 @@
+# Downloads the local language model once (needs internet and persistence).
+[Unit]
+Description=Download the manwiseOS local language model
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/manwise/models/llm.gguf
+
+[Service]
+# "exec", not "oneshot": a long download must not hold up the end of boot.
+Type=exec
+ExecStart=/usr/local/sbin/manwise-get-model
+# Try again later if there was no internet or the download broke.
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

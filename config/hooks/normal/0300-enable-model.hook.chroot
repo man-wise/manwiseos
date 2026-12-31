@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs inside the image while it is built: get and run the local model.
+# wait-online lets the download wait until the network is up.
+set -e
+systemctl enable manwise-get-model.service manwise-llm.service \
+    systemd-networkd-wait-online.service

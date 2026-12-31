@@ -16,6 +16,7 @@ CARGO_TARGET_DIR=/target cargo build --release --locked
 echo "== Downloading the speech programs and models"
 /build/scripts/download.sh
 /build/scripts/build-voice.sh
+/build/scripts/build-llama.sh
 
 echo "== Preparing the image config"
 # /work only holds live-build's download cache (a volume, see build.sh).
@@ -38,9 +39,13 @@ chroot chroot /usr/local/bin/manwise-assistant --help
 # /proc is needed: whisper finds its libraries next to itself ($ORIGIN),
 # which the loader works out through /proc/self/exe.
 mount -t proc proc chroot/proc
-chroot chroot /opt/whisper/whisper-cli --help > /dev/null
-echo "test" | chroot chroot /opt/piper/piper \
+# Piper speaks, whisper must hear it (this also loads whisper's CPU backend).
+echo "Hello, this is manwise." | chroot chroot /opt/piper/piper \
     -m /usr/share/manwise/voices/en_US-lessac-medium.onnx -f /tmp/test.wav
+chroot chroot /opt/whisper/whisper-cli -m /usr/share/manwise/models/ggml-base.en.bin \
+    -f /tmp/test.wav -nt -np 2>/dev/null | tee /tmp/chroot-test.txt
+grep -qiE "m[ae]n[ -]?wise" /tmp/chroot-test.txt
+chroot chroot /opt/llama/llama-server --version
 umount chroot/proc
 rm -f chroot/tmp/test.wav
 

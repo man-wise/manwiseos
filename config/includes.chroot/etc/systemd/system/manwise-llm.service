@@ -1,0 +1,15 @@
+# The local language model server (llama.cpp), used by the "local" provider.
+# Starts only when the model has been downloaded.
+[Unit]
+Description=manwiseOS local language model (llama.cpp)
+ConditionPathExists=/var/lib/manwise/models/llm.gguf
+
+[Service]
+ExecStart=/opt/llama/llama-server -m /var/lib/manwise/models/llm.gguf \
+    --host 127.0.0.1 --port 8080 --jinja -c 8192
+Restart=on-failure
+# Not too fast: on a machine with too little RAM it would crash right away.
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
