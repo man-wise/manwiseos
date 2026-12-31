@@ -3,11 +3,6 @@
 # 1. Builds the assistant. 2. Builds the ISO with live-build.
 set -e
 
-echo "== Installing build tools"
-apt-get update -q
-apt-get install -y -q --no-install-recommends \
-    live-build ca-certificates build-essential pkg-config rustup cmake curl
-
 echo "== Building the assistant"
 # rustup installs the Rust version named in the assistant's rust-toolchain.toml.
 cd /assistant

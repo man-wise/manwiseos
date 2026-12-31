@@ -1,0 +1,7 @@
+# The build environment: Debian with all build tools, made once and reused
+# by build.sh (podman caches it), so builds do not reinstall the tools.
+FROM docker.io/library/debian:trixie
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        live-build ca-certificates build-essential pkg-config rustup cmake curl \
+    && rm -rf /var/lib/apt/lists/*
