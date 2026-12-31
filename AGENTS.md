@@ -23,7 +23,8 @@ The build config for the manwiseOS image: a minimal Debian system, built with
 ## Safety
 
 - Never put secrets, keys, or passwords into the image.
-- The assistant service must not run as plain root without limits; document any permission you grant.
+- The assistant runs as root with no systemd sandboxing, because it owns the machine (see README).
+  Keep its secrets at permissions 0600 and its folders at 0700.
 
 ## Commits
 
