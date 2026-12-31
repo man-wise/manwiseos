@@ -8,11 +8,13 @@ default = "local"
 [tts]
 # Speak the answers. Voice: /usr/share/manwise/voices/en_US-lessac-medium.onnx
 enabled = true
+piper = "/opt/piper/piper"
 
 [asr]
 # Listen for the wake word "manwise" ("Hey Manwise, ...").
 # Model: /usr/share/manwise/models/ggml-base.en.bin
 enabled = true
+whisper = "/opt/whisper/whisper-cli"
 
 # Audit log: /var/log/manwise/audit.log
 # Memories:  /var/lib/manwise/memory
