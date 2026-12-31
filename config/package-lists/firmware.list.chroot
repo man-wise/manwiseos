@@ -1,0 +1,10 @@
+# Firmware for common PC hardware a voice assistant needs. Only these are
+# included (not all firmware), to keep the image small.
+
+# Wi-Fi (Intel and Realtek cover most laptops and PCs).
+firmware-iwlwifi
+firmware-realtek
+
+# Sound on modern Intel laptops (Sound Open Firmware).
+firmware-sof-signed
+firmware-intel-sound

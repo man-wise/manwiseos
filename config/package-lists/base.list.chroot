@@ -1,0 +1,18 @@
+# Packages in every manwiseOS image. Keep this list short:
+# anything else is installed later by the assistant, when a job needs it.
+
+# Live system: boots from the ISO and sets up the system.
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+
+# Audio: arecord (listening) and aplay (speaking).
+alsa-utils
+
+# Network, for cloud LLM providers and for apt. Wired and Wi-Fi get an
+# address with systemd-networkd (part of systemd); names with systemd-resolved.
+ca-certificates
+iproute2
+systemd-resolved
+wpasupplicant
