@@ -16,3 +16,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   config in /etc/manwise and private log and memory folders.
 - whisper.cpp, Piper, an English speech model and voice in the image. All downloads are
   checked against SHA-256 checksums (`scripts/downloads.txt`).
+- llama.cpp server in the image; the local model is downloaded once on first start and kept
+  on a USB persistence partition.

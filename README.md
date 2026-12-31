@@ -8,7 +8,7 @@ Built on Debian with `live-build`. The output is a bootable ISO (USB stick or VM
 ## Small image
 
 The image ships only what is needed to boot and run the assistant
-(about 510 MB, of which about 210 MB are the speech models):
+(about 525 MB, of which about 210 MB are the speech models):
 
 - Minimal Debian base (no desktop), kernel, network, audio (ALSA)
 - `llama.cpp` for local models, built with Vulkan: uses the GPU if there is one, otherwise the CPU
@@ -40,6 +40,23 @@ The build runs in a Debian container (nothing is installed on your system) and w
 qemu-system-x86_64 -enable-kvm -m 2048 -cdrom out/manwiseos-amd64.iso
 ```
 
+## Keeping the local model (USB persistence)
+
+The local AI model (about 2.9 GB) is not in the ISO. It is downloaded once, on the first
+start with internet, and kept on a USB partition labelled `persistence`. Without that
+partition, manwiseOS still works with a cloud provider (`manwise-assistant set-key`).
+
+After writing the ISO to a USB stick, add a partition in the free space (at least 6 GB):
+
+```bash
+sudo mkfs.ext4 -L persistence /dev/sdX3        # the new partition
+sudo mount /dev/sdX3 /mnt
+echo "/ union" | sudo tee /mnt/persistence.conf  # keep the whole system
+sudo umount /mnt
+```
+
+`/ union` is required: the model download only starts with it.
+
 ## Layout
 
 | Folder                    | Job |
@@ -55,8 +72,9 @@ The assistant itself lives in the `manwiseos-assistant` repo.
 
 ## Status
 
-The image builds (507 MB), boots, has working network (wired and Wi-Fi with DHCP, DNS),
-starts the assistant at boot, and can listen and speak. Next: llama.cpp and the local model.
+The image builds (525 MB), boots, has working network (wired and Wi-Fi with DHCP, DNS),
+starts the assistant at boot, can listen and speak, and downloads the local model on first
+start (with USB persistence) for llama.cpp.
 
 ## Contributing with AI
 
