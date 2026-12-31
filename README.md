@@ -40,6 +40,19 @@ The build runs in a Debian container (nothing is installed on your system) and w
 qemu-system-x86_64 -enable-kvm -m 2048 -cdrom out/manwiseos-amd64.iso
 ```
 
+### Build caches
+
+The first build takes about 30-40 minutes; later builds about 8 minutes. The speed comes
+from a builder image (`manwiseos-builder`) and podman volumes named `manwiseos-*` that keep
+downloads, the Rust toolchain and the compiled whisper.cpp and llama.cpp.
+
+To start fresh (e.g. to get Debian updates for the build tools):
+
+```bash
+podman build --pull --no-cache -t manwiseos-builder -f scripts/Containerfile scripts
+podman volume rm manwiseos-compiled manwiseos-target
+```
+
 ## Keeping the local model (USB persistence)
 
 The local AI model (about 2.9 GB) is not in the ISO. It is downloaded once, on the first

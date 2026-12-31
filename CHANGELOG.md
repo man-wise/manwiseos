@@ -18,3 +18,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   checked against SHA-256 checksums (`scripts/downloads.txt`).
 - llama.cpp server in the image; the local model is downloaded once on first start and kept
   on a USB persistence partition.
+- Faster builds: a reusable builder image and cached compiled programs (about 8 minutes
+  instead of 30-40 for a rebuild).
