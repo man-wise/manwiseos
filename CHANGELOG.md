@@ -14,3 +14,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and systemd-resolved, and no docs or translations in the image.
 - The assistant starts at boot as a system service in hands-free mode, with its
   config in /etc/manwise and private log and memory folders.
+- whisper.cpp, Piper, an English speech model and voice in the image. All downloads are
+  checked against SHA-256 checksums (`scripts/downloads.txt`).

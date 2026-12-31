@@ -7,12 +7,16 @@ Built on Debian with `live-build`. The output is a bootable ISO (USB stick or VM
 
 ## Small image
 
-The image ships only what is needed to boot and run the assistant:
+The image ships only what is needed to boot and run the assistant
+(about 510 MB, of which about 210 MB are the speech models):
 
 - Minimal Debian base (no desktop), kernel, network, audio (ALSA)
 - `llama.cpp` for local models, built with Vulkan: uses the GPU if there is one, otherwise the CPU
 - TLS/HTTP support for cloud providers
 - `apt`, so the assistant can install anything else a job needs
+- Speech: [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (listening) and the
+  standalone [Piper](https://github.com/rhasspy/piper) 2023.11.14-2 release (speaking, no Python;
+  the project is archived, but it only reads our own pinned voice), with an English model and voice
 - The manwiseOS assistant
 
 Everything else is installed later, on demand, by the assistant.
@@ -51,9 +55,8 @@ The assistant itself lives in the `manwiseos-assistant` repo.
 
 ## Status
 
-The image builds (315 MB), boots, has working network (wired and Wi-Fi with DHCP, DNS),
-and starts the assistant at boot. Next: add the voice and AI programs (whisper, Piper,
-llama.cpp) and their models.
+The image builds (507 MB), boots, has working network (wired and Wi-Fi with DHCP, DNS),
+starts the assistant at boot, and can listen and speak. Next: llama.cpp and the local model.
 
 ## Contributing with AI
 
