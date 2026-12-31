@@ -24,14 +24,16 @@ cmake --install /tmp/whisper/build
 mkdir -p /voice/opt/whisper
 cp /tmp/whisper/install/bin/whisper-cli /voice/opt/whisper/
 cp -a /tmp/whisper/install/lib/*.so* /voice/opt/whisper/
-find /tmp/whisper/build -name 'libggml-cpu-*.so' -exec cp {} /voice/opt/whisper/ \;
-strip --strip-unneeded /voice/opt/whisper/whisper-cli /voice/opt/whisper/*.so
+cp /tmp/whisper/install/bin/libggml-cpu-*.so /voice/opt/whisper/
+find /voice/opt/whisper -type f -exec strip --strip-unneeded {} +
 
 echo "== Unpacking Piper"
 tar -xzf /downloads/piper-2023.11.14-2.tar.gz -C /voice/opt
 # Keep only the English speech rules (the other languages are 18 MB).
 find /voice/opt/piper/espeak-ng-data -maxdepth 1 -name '*_dict' ! -name 'en_dict' -delete
-rm -rf /voice/opt/piper/pkgconfig /voice/opt/piper/libtashkeel_model.ort
+# Not used by the piper program: the Arabic model and two helper tools.
+rm -rf /voice/opt/piper/pkgconfig /voice/opt/piper/libtashkeel_model.ort \
+    /voice/opt/piper/piper_phonemize /voice/opt/piper/espeak-ng
 
 echo "== Adding the models"
 cp /downloads/ggml-base.en.bin /voice/usr/share/manwise/models/

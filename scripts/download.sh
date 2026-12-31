@@ -12,7 +12,7 @@ grep -v '^#' "$LIST" | grep -v '^$' | while read -r name sha url; do
         continue
     fi
     echo "Downloading $name"
-    curl -sSfL -o "$file.part" "$url"
+    curl -sSfL --retry 3 -o "$file.part" "$url"
     if ! echo "$sha  $file.part" | sha256sum -c --quiet; then
         echo "Checksum mismatch for $name" >&2
         rm -f "$file.part"
