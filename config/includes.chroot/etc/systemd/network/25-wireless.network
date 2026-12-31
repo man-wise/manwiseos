@@ -1,0 +1,7 @@
+# Wi-Fi: get an address with DHCP once wpa_supplicant is connected
+# (the assistant sets up the Wi-Fi network name and password).
+[Match]
+Name=wl*
+
+[Network]
+DHCP=yes

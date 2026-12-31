@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs inside the image while it is built: start networking at boot.
+set -e
+systemctl enable systemd-networkd.service systemd-resolved.service

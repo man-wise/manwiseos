@@ -1,0 +1,6 @@
+# Wired network: get an address with DHCP.
+[Match]
+Name=en* eth*
+
+[Network]
+DHCP=yes
