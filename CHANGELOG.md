@@ -9,3 +9,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Repository layout for the Debian live-build image.
+- `build.sh`: builds the ISO in a Debian container with podman, including the assistant.
+- Minimal package lists, a few common firmware packages, networking with systemd-networkd
+  and systemd-resolved, and no docs or translations in the image.

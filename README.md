@@ -21,20 +21,38 @@ The assistant owns the machine: it runs as root, as a system service started at 
 Shell commands still need the user's "yes", and every action is written to the audit log
 (`/var/log/manwise/audit.log`).
 
+## Build
+
+You need [Podman](https://podman.io). Put the assistant repo next to this one, then:
+
+```bash
+./build.sh
+```
+
+The build runs in a Debian container (nothing is installed on your system) and writes
+`out/manwiseos-amd64.iso`. Test it in a VM, e.g.:
+
+```bash
+qemu-system-x86_64 -enable-kvm -m 2048 -cdrom out/manwiseos-amd64.iso
+```
+
 ## Layout
 
 | Folder                    | Job |
 |---------------------------|-----|
 | `config/package-lists`    | Debian packages to install |
 | `config/includes.chroot`  | Files copied into the OS (services, settings) |
+| `config/includes.chroot_before_packages` | Files in place before packages are installed (dpkg settings) |
 | `config/hooks`            | Scripts run while building the image |
+| `scripts`                 | The build steps used by `build.sh` |
 | `docs`                    | Notes and how-tos |
 
 The assistant itself lives in the `manwiseos-assistant` repo.
 
 ## Status
 
-Structure only. No build scripts yet.
+The image builds (340 MB), boots, and has working network (wired and Wi-Fi with DHCP, DNS).
+Next: start the assistant at boot, then add the voice and AI programs.
 
 ## Contributing with AI
 
