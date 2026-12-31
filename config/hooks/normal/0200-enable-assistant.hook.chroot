@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs inside the image while it is built: start the assistant at boot.
+set -e
+systemctl enable manwise-assistant.service

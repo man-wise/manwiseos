@@ -1,0 +1,14 @@
+# The manwiseOS assistant: starts at boot and listens for its wake word.
+# It runs as root because it owns the machine (see the README).
+[Unit]
+Description=manwiseOS assistant (hands-free)
+# Network is not required: the local model works offline.
+After=network.target sound.target
+
+[Service]
+ExecStart=/usr/local/bin/manwise-assistant listen /etc/manwise/assistant.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
