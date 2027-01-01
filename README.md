@@ -70,6 +70,13 @@ sudo umount /mnt
 
 `/ union` is required: the model download only starts with it.
 
+## First start
+
+On the first start, screen 1 shows a setup: choose a local model (and whether to download it
+now) or a cloud AI with your API key. Then screen 1 shows what the assistant hears and does.
+Without a persistence partition the choices are forgotten at reboot, so the setup shows again.
+A model link you type yourself is downloaded without a checksum; the default model is checked.
+
 ## Layout
 
 | Folder                    | Job |
