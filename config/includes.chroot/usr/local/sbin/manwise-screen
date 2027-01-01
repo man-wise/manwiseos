@@ -1,0 +1,21 @@
+#!/bin/sh
+# Screen 1 of manwiseOS: the setup wizard on the first start, then a live
+# log of what the assistant hears and does. Run by getty@tty1.
+DONE=/var/lib/manwise/setup-done
+
+if [ ! -f "$DONE" ]; then
+    clear
+    if /usr/local/bin/manwise-assistant setup /etc/manwise/assistant.toml; then
+        touch "$DONE"
+        # Start the assistant again, so it uses the new settings.
+        systemctl restart manwise-assistant.service
+    else
+        # The screen starts again, so the setup is shown again.
+        sleep 3
+        exit 1
+    fi
+fi
+
+clear
+exec journalctl --follow --lines=30 --output=cat \
+    --unit=manwise-assistant --unit=manwise-get-model --unit=manwise-llm
