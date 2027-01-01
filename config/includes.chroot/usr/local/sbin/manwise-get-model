@@ -1,14 +1,42 @@
 #!/bin/sh
-# Downloads the local language model once, checks it, and starts the
-# llama.cpp server. Run at boot by manwise-get-model.service.
+# Downloads the local language model chosen in the setup, checks it, and
+# (re)starts the llama.cpp server. Run at boot by manwise-get-model.service,
+# and by the setup when the user chooses "download now".
 set -e
 
-# The URL names an exact commit, so the file can never change under the checksum.
-URL="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-UD-Q4_K_XL.gguf"
-SHA256="b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
-MODEL="/var/lib/manwise/models/llm.gguf"
+CONF=/etc/manwise/model.conf
+MODEL=/var/lib/manwise/models/llm.gguf
 
-if [ -f "$MODEL" ]; then
+# The model offered by default in the setup. For it we know the exact file:
+# the download uses a fixed commit and is checked against its SHA-256.
+DEFAULT_URL="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-UD-Q4_K_XL.gguf"
+PINNED_URL="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-UD-Q4_K_XL.gguf"
+PINNED_SHA256="b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
+
+if [ ! -f "$CONF" ]; then
+    echo "No local model chosen yet (run the setup)."
+    exit 0
+fi
+# Read "name=value" lines; never run the file as shell code.
+URL=$(sed -n 's/^url=//p' "$CONF" | head -n 1)
+DOWNLOAD=$(sed -n 's/^download=//p' "$CONF" | head -n 1)
+
+if [ "$DOWNLOAD" != "now" ]; then
+    echo "The local model is not to be downloaded now (see the setup)."
+    exit 0
+fi
+# Same rule as the setup: only plain link characters, ending in .gguf.
+case "$URL" in
+    https://*.gguf) ;;
+    *) echo "The model link in $CONF is not valid." >&2; exit 0 ;;
+esac
+if printf '%s' "$URL" | grep -q '[^A-Za-z0-9._~/:?=&%+-]'; then
+    echo "The model link in $CONF has characters that are not allowed." >&2
+    exit 0
+fi
+
+# Already downloaded from this link: nothing to do.
+if [ -f "$MODEL" ] && [ "$(cat "$MODEL.url" 2>/dev/null)" = "$URL" ]; then
     exit 0
 fi
 
@@ -16,25 +44,44 @@ fi
 # partition that keeps the whole system ("/ union" in its persistence.conf).
 # Without one it would go into RAM; then skip it (cloud providers still work).
 if [ -d /run/live/medium ] && ! grep -qs "^/ union" /run/live/persistence/*/persistence.conf; then
-    echo "No persistence partition with \"/ union\": not downloading the model (about 2.9 GB)."
+    echo "No persistence partition with \"/ union\": not downloading the model."
     echo "See the manwiseOS README to add one, or use a cloud provider."
     exit 0
 fi
 
+SHA256=""
+FETCH_URL="$URL"
+if [ "$URL" = "$DEFAULT_URL" ]; then
+    FETCH_URL="$PINNED_URL"
+    SHA256="$PINNED_SHA256"
+fi
+
 mkdir -p "$(dirname "$MODEL")"
-echo "Downloading the local model (about 2.9 GB)..."
+# A different model than before: start a fresh download.
+if [ "$(cat "$MODEL.part.url" 2>/dev/null)" != "$URL" ]; then
+    rm -f "$MODEL.part"
+    printf '%s\n' "$URL" > "$MODEL.part.url"
+fi
+
+echo "Downloading the local model: $URL"
 # -C - continues an interrupted download.
-if ! curl -sSfL --retry 5 -C - -o "$MODEL.part" "$URL"; then
+if ! curl -sSfL --retry 5 -C - -o "$MODEL.part" "$FETCH_URL"; then
     echo "Download failed; will try again. Free space:" >&2
     df -h "$(dirname "$MODEL")" >&2
     exit 1
 fi
 
-if ! echo "$SHA256  $MODEL.part" | sha256sum -c --quiet; then
-    echo "The model download is damaged; it will be downloaded again." >&2
-    rm -f "$MODEL.part"
-    exit 1
+if [ -n "$SHA256" ]; then
+    if ! echo "$SHA256  $MODEL.part" | sha256sum -c --quiet; then
+        echo "The model download is damaged; it will be downloaded again." >&2
+        rm -f "$MODEL.part"
+        exit 1
+    fi
+else
+    echo "This model has no known checksum, so the download is not checked."
 fi
+
 mv "$MODEL.part" "$MODEL"
+mv "$MODEL.part.url" "$MODEL.url"
 echo "Model ready."
-systemctl start manwise-llm.service
+systemctl restart manwise-llm.service
