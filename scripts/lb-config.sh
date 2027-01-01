@@ -12,6 +12,8 @@ set -e
 #   "apt update" before it installs anything.
 # "persistence" (boot option): keep changes on a USB partition labelled
 #   "persistence", so the downloaded model and memories survive a reboot.
+# "noautologin" (boot option): no automatic login on the screen; manwiseOS
+#   has no user login, the first screen shows the assistant instead.
 lb config \
     --distribution trixie \
     --archive-areas "main non-free-firmware" \
@@ -24,4 +26,4 @@ lb config \
     --apt-indices false \
     --iso-volume manwiseOS \
     --iso-application manwiseOS \
-    --bootappend-live "boot=live components persistence quiet hostname=manwise"
+    --bootappend-live "boot=live components persistence noautologin quiet hostname=manwise"
