@@ -1,11 +1,52 @@
 #!/bin/sh
-# Screen 1 of manwiseOS: the setup wizard on the first start, then a live
-# log of what the assistant hears and does. Run by getty@tty1.
+# Screen 1 of manwiseOS: the setup on the first start, then a live log of
+# what the assistant hears and does. Run by getty@tty1.
 DONE=/var/lib/manwise/setup-done
+CONFIG=/etc/manwise/assistant.toml
+
+# The text setup, for computers where the graphical screen cannot start
+# (no usable graphics device). Asks for a cloud provider and its API key.
+# The key is hidden while typing and goes to the assistant on stdin only.
+text_setup() {
+    echo "The graphical setup could not start. Text setup:"
+    echo
+    while true; do
+        printf "Which cloud AI? Type claude, openai or gemini: "
+        read -r provider || return 1
+        case "$provider" in
+            claude|openai|gemini) break ;;
+            *) echo "Please type claude, openai or gemini." ;;
+        esac
+    done
+    while true; do
+        printf "API key (hidden): "
+        stty -echo
+        read -r key
+        stty echo
+        echo
+        [ -n "$key" ] && break
+        echo "The key is empty. Please paste or type it."
+    done
+    # printf is a shell builtin: the key is not visible in the process list.
+    printf '{"kind":"cloud","provider":"%s","model":"","key":"%s"}' "$provider" "$key" \
+        | /usr/local/bin/manwise-assistant setup-apply "$CONFIG"
+}
 
 if [ ! -f "$DONE" ]; then
     clear
-    if /usr/local/bin/manwise-assistant setup /etc/manwise/assistant.toml; then
+    # Keys typed in the graphical screen must not echo on this text console.
+    stty -echo 2>/dev/null
+    SLINT_BACKEND=linuxkms-software /usr/local/bin/manwise-ui setup "$CONFIG"
+    ui_result=$?
+    stty echo 2>/dev/null
+
+    if [ "$ui_result" -ne 0 ]; then
+        clear
+        text_setup
+        ui_result=$?
+    fi
+
+    if [ "$ui_result" -eq 0 ]; then
         touch "$DONE"
         # Start the assistant again, so it uses the new settings.
         systemctl restart manwise-assistant.service
