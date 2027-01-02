@@ -7,6 +7,12 @@ live-config
 live-config-systemd
 systemd-sysv
 
+# Screen UI (manwise-ui): input devices, keyboard layouts, a font.
+libinput10
+libxkbcommon0
+libfontconfig1
+fonts-dejavu-core
+
 # Audio: arecord (listening) and aplay (speaking).
 alsa-utils
 

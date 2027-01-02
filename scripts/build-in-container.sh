@@ -3,9 +3,16 @@
 # 1. Builds the assistant. 2. Builds the ISO with live-build.
 set -e
 
+# Slow connections: give crate downloads more time and retries.
+export CARGO_NET_RETRY=10 CARGO_HTTP_TIMEOUT=120 CARGO_HTTP_LOW_SPEED_LIMIT=1
+
 echo "== Building the assistant"
 # rustup installs the Rust version named in the assistant's rust-toolchain.toml.
 cd /assistant
+CARGO_TARGET_DIR=/target cargo build --release --locked
+
+echo "== Building the screen UI"
+cd /ui
 CARGO_TARGET_DIR=/target cargo build --release --locked
 
 echo "== Downloading the speech programs and models"
@@ -23,6 +30,8 @@ cp -r /build/config/. config/
 find config -name README.md -delete
 install -D -m 755 /target/release/manwise-assistant \
     config/includes.chroot/usr/local/bin/manwise-assistant
+install -D -m 755 /target/release/manwise-ui \
+    config/includes.chroot/usr/local/bin/manwise-ui
 cp -a /voice/. config/includes.chroot/
 
 echo "== Building the image (this takes a while)"
@@ -30,6 +39,12 @@ lb build
 
 echo "== Checking the image"
 chroot chroot /usr/local/bin/manwise-assistant --help
+# The screen UI must find all its libraries in the image.
+chroot chroot ldd /usr/local/bin/manwise-ui > /tmp/ui-libs.txt
+if grep "not found" /tmp/ui-libs.txt; then
+    echo "manwise-ui is missing libraries in the image" >&2
+    exit 1
+fi
 # The speech programs must find all their libraries inside the image.
 # /proc is needed: whisper finds its libraries next to itself ($ORIGIN),
 # which the loader works out through /proc/self/exe.

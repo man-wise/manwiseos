@@ -4,4 +4,5 @@ FROM docker.io/library/debian:trixie
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         live-build ca-certificates build-essential pkg-config rustup cmake curl \
+        libinput-dev libudev-dev libxkbcommon-dev libfontconfig-dev \
     && rm -rf /var/lib/apt/lists/*

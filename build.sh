@@ -3,15 +3,20 @@
 # on the host. Needs podman. The result is out/manwiseos-amd64.iso.
 #
 # Usage: ./build.sh
-# The assistant source is taken from ../manwiseos-assistant
-# (change it with ASSISTANT_DIR=/path/to/manwiseos-assistant ./build.sh).
+# The assistant and the screen UI are taken from ../manwiseos-assistant and
+# ../manwiseos-ui (change them with ASSISTANT_DIR=... and UI_DIR=...).
 set -e
 
 cd "$(dirname "$0")"
 ASSISTANT_DIR="$(realpath "${ASSISTANT_DIR:-../manwiseos-assistant}")"
+UI_DIR="$(realpath "${UI_DIR:-../manwiseos-ui}")"
 
 if [ ! -f "$ASSISTANT_DIR/Cargo.toml" ]; then
     echo "Assistant source not found in $ASSISTANT_DIR (set ASSISTANT_DIR)." >&2
+    exit 1
+fi
+if [ ! -f "$UI_DIR/Cargo.toml" ]; then
+    echo "UI source not found in $UI_DIR (set UI_DIR)." >&2
     exit 1
 fi
 
@@ -29,6 +34,7 @@ podman build -q -t manwiseos-builder -f scripts/Containerfile scripts
 podman run --rm --privileged \
     -v "$PWD":/build \
     -v "$ASSISTANT_DIR":/assistant:ro \
+    -v "$UI_DIR":/ui:ro \
     -v manwiseos-rust:/root/.rustup \
     -v manwiseos-cargo:/root/.cargo \
     -v manwiseos-target:/target \
